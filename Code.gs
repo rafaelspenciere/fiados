@@ -1,0 +1,79 @@
+/** Controle de consumo - backend Google Apps Script */
+const SHEETS = { CLIENTS: 'Clientes', PURCHASES: 'Compras', PAYMENTS: 'Pagamentos', LEGACY: 'Dívidas antigas', };
+const INITIAL_CLIENTS = ["Alessandra LAB", "Alessandra RX", "Alessa (irmã da brenda)", "Amanda", "Ana Clara", "Andressa", "Andreza", "Carlos", "Cristina", "Daiana", "Karita", "Ludimila", "Negona", "Pescaria", "Rafael Manutenção", "Rafael RX", "SR Marcio", "Stefanny", "Tagila", "Thiago", "Vito", "Wendy", "Railander", "Caio", "Douglas Empresa", "Nome 26", "Nome 27", "Nome 28", "Nome 29", "Nome 30", "Nome 31", "Nome 32", "Nome 33", "Nome 34", "Nome 35", "Nome 36", "Nome 37", "Nome 38", "Nome 39", "Nome 40", "Nome 41", "Nome 42", "Nome 43", "Nome 44", "Nome 45", "Nome 46", "Nome 47", "Nome 48", "Nome 49", "Nome 50"];
+const INITIAL_LEGACY = [{"clientName": "Ana Clara", "month": "Setembro", "year": 2026, "amount": 193.52, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Cristina", "month": "Abril", "year": 2026, "amount": 29.82, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Cristina", "month": "Junho", "year": 2026, "amount": 311.74, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Cristina", "month": "Agosto", "year": 2026, "amount": 65.31, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Cristina", "month": "Setembro", "year": 2026, "amount": 6.0, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Ludimila", "month": "Maio", "year": 2026, "amount": 8.9, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Ludimila", "month": "Junho", "year": 2026, "amount": 118.81, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Ludimila", "month": "Julho", "year": 2026, "amount": 71.5, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Negona", "month": "Agosto", "year": 2026, "amount": 103.5, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Negona", "month": "Setembro", "year": 2026, "amount": 273.7, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Pescaria", "month": "Agosto", "year": 2026, "amount": 471.08, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Pescaria", "month": "Setembro", "year": 2026, "amount": 303.96, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Rafael Manutenção", "month": "Julho", "year": 2026, "amount": 463.58, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Rafael Manutenção", "month": "Agosto", "year": 2026, "amount": 202.18, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Rafael RX", "month": "Setembro", "year": 2026, "amount": 482.0, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Douglas Empresa", "month": "Maio", "year": 2026, "amount": 475.55, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Douglas Empresa", "month": "Junho", "year": 2026, "amount": 617.76, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Douglas Empresa", "month": "Julho", "year": 2026, "amount": 55.63, "note": "Saldo histórico importado da planilha original"}];
+
+function doGet(e) {
+  const action = (e && e.parameter && e.parameter.action) || 'getData';
+  let data = {};
+  try { data = e.parameter.data ? JSON.parse(e.parameter.data) : {}; } catch(err) {}
+  let result;
+  try { result = route_(action, data); } catch(err) { result = {ok:false,error:String(err)}; }
+  const callback = (e.parameter.callback || '').replace(/[^a-zA-Z0-9_$\.]/g, '');
+  if (callback) return ContentService.createTextOutput(callback + '(' + JSON.stringify(result) + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e) {
+  let payload={}; try { payload=JSON.parse(e.postData.contents||'{}'); } catch(err) {}
+  const result=route_(payload.action,payload.data||{});
+  return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
+}
+function route_(action,d) {
+  setupDatabase();
+  switch(action) {
+    case 'getData': return getData_();
+    case 'addClient': return addClient_(d);
+    case 'addPurchase': return addPurchase_(d);
+    case 'updatePurchase': return updatePurchase_(d);
+    case 'deletePurchase': return deletePurchase_(d);
+    case 'addLegacyDebt': return addLegacyDebt_(d);
+    case 'addPayment': return addPayment_(d);
+    default: return {ok:false,error:'Ação desconhecida'};
+  }
+}
+function setupDatabase() {
+  const ss=SpreadsheetApp.getActiveSpreadsheet();
+  ensureSheet_(ss,SHEETS.CLIENTS,['ID','Nome','Ativo','Criado em']);
+  ensureSheet_(ss,SHEETS.PURCHASES,['ID','Cliente ID','Cliente','Data','Mês','Local','Descrição','Valor','Pago','Pago acumulado','Observações','Criado em']);
+  ensureSheet_(ss,SHEETS.PAYMENTS,['ID','Cliente ID','Cliente','Data','Valor','Observações','Distribuição','Criado em']);
+  ensureSheet_(ss,SHEETS.LEGACY,['ID','Cliente ID','Cliente','Mês','Ano','Valor original','Pago acumulado','Observações','Criado em']);
+  const props=PropertiesService.getScriptProperties();
+  if(props.getProperty('INITIALIZED')!=='1') {
+    const clientSheet=ss.getSheetByName(SHEETS.CLIENTS);
+    if(clientSheet.getLastRow()<2) INITIAL_CLIENTS.forEach((name,i)=>clientSheet.appendRow(['C'+String(i+1).padStart(3,'0'),name,true,new Date()]));
+    const map=getClientMap_();
+    const debtSheet=ss.getSheetByName(SHEETS.LEGACY);
+    if(debtSheet.getLastRow()<2) INITIAL_LEGACY.forEach(x=>{const cl=map[x.clientName];if(cl) debtSheet.appendRow([uid_(),cl.id,cl.name,x.month,x.year,x.amount,0,x.note,new Date()]);});
+    props.setProperty('INITIALIZED','1');
+  }
+  [SHEETS.CLIENTS,SHEETS.PURCHASES,SHEETS.PAYMENTS,SHEETS.LEGACY].forEach(n=>formatSheet_(ss.getSheetByName(n)));
+  return true;
+}
+function ensureSheet_(ss,name,headers) { let sh=ss.getSheetByName(name); if(!sh) sh=ss.insertSheet(name); if(sh.getLastRow()===0) sh.appendRow(headers); return sh; }
+function formatSheet_(sh) { sh.setFrozenRows(1); sh.getRange(1,1,1,sh.getLastColumn()).setBackground('#173b32').setFontColor('#ffffff').setFontWeight('bold'); sh.autoResizeColumns(1,sh.getLastColumn()); }
+function uid_() {return Utilities.getUuid();}
+function rows_(name) {const sh=SpreadsheetApp.getActive().getSheetByName(name);if(sh.getLastRow()<2)return [];return sh.getRange(2,1,sh.getLastRow()-1,sh.getLastColumn()).getValues();}
+function getClientMap_() {const map={};rows_(SHEETS.CLIENTS).forEach(r=>{map[r[1]]={id:r[0],name:r[1],active:r[2]};});return map;}
+function getData_() {
+ const clients=rows_(SHEETS.CLIENTS).map(r=>({id:r[0],name:r[1],active:r[2]!==false}));
+ const purchases=rows_(SHEETS.PURCHASES).map(r=>({id:r[0],clientId:r[1],clientName:r[2],date:dateStr_(r[3]),month:r[4],place:r[5],description:r[6],amount:Number(r[7])||0,paidAmount:Number(r[9])||0,notes:r[10]||''}));
+ const payments=rows_(SHEETS.PAYMENTS).map(r=>({id:r[0],clientId:r[1],clientName:r[2],date:dateStr_(r[3]),amount:Number(r[4])||0,notes:r[5]||'',distribution:r[6]||''}));
+ const legacy=rows_(SHEETS.LEGACY).map(r=>({id:r[0],clientId:r[1],clientName:r[2],month:r[3],year:Number(r[4]),amount:Number(r[5])||0,paidAmount:Number(r[6])||0,notes:r[7]||''}));
+ const totals=calcTotals_(clients,purchases,legacy);
+ return {ok:true,clients,purchases,payments,legacy,totals};
+}
+function calcTotals_(clients,purchases,legacy) {let total=0,paid=0,open=0; purchases.forEach(p=>{total+=p.amount;paid+=p.paidAmount;open+=Math.max(0,p.amount-p.paidAmount);});legacy.forEach(d=>{total+=d.amount;paid+=d.paidAmount;open+=Math.max(0,d.amount-d.paidAmount);});return {total,paid,open,clients:clients.length,purchases:purchases.length};}
+function addClient_(d) {const name=String(d.name||'').trim();if(!name)return {ok:false,error:'Informe o nome'};if(rows_(SHEETS.CLIENTS).some(r=>String(r[1]).toLowerCase()===name.toLowerCase()))return {ok:false,error:'Esse cliente já existe'};const id=uid_();SpreadsheetApp.getActive().getSheetByName(SHEETS.CLIENTS).appendRow([id,name,true,new Date()]);return {ok:true,id};}
+function addPurchase_(d) {const cl=findClient_(d.clientId);if(!cl)return {ok:false,error:'Cliente não encontrado'};const amount=money_(d.amount);if(amount<=0)return {ok:false,error:'Valor precisa ser maior que zero'};const date=d.date?new Date(d.date+'T12:00:00'):new Date();const month=monthName_(date);const id=uid_();SpreadsheetApp.getActive().getSheetByName(SHEETS.PURCHASES).appendRow([id,cl.id,cl.name,date,month,d.place||'Lanchonete',d.description||'',amount,d.paid?true:false,d.paid?amount:0,d.notes||'',new Date()]);return {ok:true,id};}
+function updatePurchase_(d) {const sh=SpreadsheetApp.getActive().getSheetByName(SHEETS.PURCHASES);const vals=rows_(SHEETS.PURCHASES);for(let i=0;i<vals.length;i++)if(vals[i][0]===d.id){const row=i+2;const amount=money_(d.amount);sh.getRange(row,4).setValue(new Date(d.date+'T12:00:00'));sh.getRange(row,5).setValue(monthName_(new Date(d.date+'T12:00:00')));sh.getRange(row,6).setValue(d.place||'');sh.getRange(row,7).setValue(d.description||'');sh.getRange(row,8).setValue(amount);sh.getRange(row,9).setValue(!!d.paid);sh.getRange(row,10).setValue(d.paid?amount:Math.min(Number(vals[i][9])||0,amount));sh.getRange(row,11).setValue(d.notes||'');return {ok:true};}return {ok:false,error:'Compra não encontrada'};}
+function deletePurchase_(d) {const sh=SpreadsheetApp.getActive().getSheetByName(SHEETS.PURCHASES);const vals=rows_(SHEETS.PURCHASES);for(let i=vals.length-1;i>=0;i--)if(vals[i][0]===d.id){sh.deleteRow(i+2);return {ok:true};}return {ok:false,error:'Compra não encontrada'};}
+function addLegacyDebt_(d) {const cl=findClient_(d.clientId);if(!cl)return {ok:false,error:'Cliente não encontrado'};const amount=money_(d.amount);if(amount<=0)return {ok:false,error:'Valor inválido'};const month=String(d.month||'').trim();const year=Number(d.year)||new Date().getFullYear();SpreadsheetApp.getActive().getSheetByName(SHEETS.LEGACY).appendRow([uid_(),cl.id,cl.name,month,year,amount,0,d.notes||'Dívida histórica registrada manualmente',new Date()]);return {ok:true};}
+function addPayment_(d) {const cl=findClient_(d.clientId);if(!cl)return {ok:false,error:'Cliente não encontrado'};const amount=money_(d.amount);if(amount<=0)return {ok:false,error:'Valor inválido'};let remaining=amount;const distribution=[];const legacy=rows_(SHEETS.LEGACY).map((r,i)=>({r,row:i+2})).filter(x=>x.r[1]===cl.id&&Number(x.r[5])>Number(x.r[6]||0)).sort((a,b)=>a.r[4]-b.r[4]||monthIndex_(a.r[3])-monthIndex_(b.r[3]));const purchases=rows_(SHEETS.PURCHASES).map((r,i)=>({r,row:i+2})).filter(x=>x.r[1]===cl.id&&Number(x.r[7])>Number(x.r[9]||0)).sort((a,b)=>new Date(a.r[3])-new Date(b.r[3]));const shL=SpreadsheetApp.getActive().getSheetByName(SHEETS.LEGACY),shP=SpreadsheetApp.getActive().getSheetByName(SHEETS.PURCHASES);
+ legacy.forEach(x=>{if(remaining<=0)return;const due=Number(x.r[5])-Number(x.r[6]||0),applied=Math.min(due,remaining);shL.getRange(x.row,7).setValue(Number(x.r[6]||0)+applied);remaining-=applied;distribution.push(x.r[3]+'/'+x.r[4]+': '+applied.toFixed(2));});
+ purchases.forEach(x=>{if(remaining<=0)return;const due=Number(x.r[7])-Number(x.r[9]||0),applied=Math.min(due,remaining);shP.getRange(x.row,10).setValue(Number(x.r[9]||0)+applied);shP.getRange(x.row,9).setValue(Number(x.r[9]||0)+applied>=Number(x.r[7]));remaining-=applied;distribution.push('Compra '+dateStr_(x.r[3])+': '+applied.toFixed(2));});
+ const used=amount-remaining;SpreadsheetApp.getActive().getSheetByName(SHEETS.PAYMENTS).appendRow([uid_(),cl.id,cl.name,d.date?new Date(d.date+'T12:00:00'):new Date(),amount,d.notes||'',distribution.join(' | ')||'Crédito/valor não alocado',new Date()]);return {ok:true,applied:used,unallocated:remaining,distribution:distribution.join(' | ')};}
+function findClient_(id) {const r=rows_(SHEETS.CLIENTS).find(x=>x[0]===id);return r?{id:r[0],name:r[1]}:null;}
+function money_(v) {return Math.round((Number(v)||0)*100)/100;}
+function dateStr_(d) {if(!d)return '';if(typeof d==='string')return d;return Utilities.formatDate(new Date(d),Session.getScriptTimeZone(),'yyyy-MM-dd');}
+function monthName_(d) {return ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'][d.getMonth()];}
+function monthIndex_(m) {return ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'].indexOf(String(m).toLowerCase());}
