@@ -106,3 +106,28 @@ body{background:radial-gradient(ellipse at 5% 0%,#f0eaff 0,transparent 32%),radi
 .legacy-summary-hero{background:linear-gradient(125deg,#342768,#6554d7 60%,#9585f2)}.legacy-summary-stats .stat{background:linear-gradient(145deg,#fff,#f7f4ff)}
 button,.nav,.tab,.client-card,.company-card{ -webkit-tap-highlight-color:transparent}button:focus-visible,.nav:focus-visible,.tab:focus-visible{outline:3px solid #b8adff;outline-offset:2px}
 @media(prefers-reduced-motion:no-preference){.stat,.panel,.company-card,.client-card{animation:softAppear .32s ease both}@keyframes softAppear{from{opacity:.75;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
+
+/* TEMA LANCHONETE — diner moderno, aconchegante e apetitoso */
+:root{--ink:#38251d;--muted:#92796b;--green:#d94d2b;--green2:#fff0dc;--bg:#fff8ef;--line:#f0dfcc;--white:#fffefa;--red:#c83d2d;--gold:#f2b544;--shadow:0 12px 32px rgba(126,67,35,.09)}
+body{background:radial-gradient(ellipse at 90% 0%,#ffe9bd 0,transparent 29%),radial-gradient(ellipse at 0% 70%,#ffe4d7 0,transparent 25%),#fff8ef;color:var(--ink)}
+.sidebar{background:linear-gradient(180deg,#722c1c 0%,#963a20 54%,#bd4c28 100%);box-shadow:10px 0 30px rgba(107,48,24,.12)}
+.brand-mark{background:linear-gradient(135deg,#fff7d9,#ffd16c);color:#8c351e;box-shadow:0 8px 18px #45180d30}
+.brand small{color:#f7cdb8}.nav{color:#f3d6c7}.nav:hover,.nav.active{background:linear-gradient(100deg,#e96a36,#f0a53d);color:#fff;box-shadow:0 7px 18px #4d1a1235}
+.side-note{background:linear-gradient(145deg,#9d4827,#7c321f);border:1px solid #ffffff18}.side-note p{color:#f2d3bf}.tiny{color:#efc1a7}
+.primary{background:linear-gradient(120deg,#e45b32,#f2a83d);color:white;box-shadow:0 7px 18px rgba(211,81,39,.2)}.primary:hover{background:linear-gradient(120deg,#ce4825,#df922e)}
+.secondary{background:linear-gradient(120deg,#fff1dd,#ffe4bd);color:#a44b27}.secondary:hover{background:#ffdfb3}
+.stat-icon,.avatar,.company-logo,.company-stat>span,.person-company-avatar{background:linear-gradient(135deg,#fff0dc,#ffdfaa);color:#bd572b}
+.search:focus,input:focus,select:focus,textarea:focus{border-color:#ed9a57;box-shadow:0 0 0 3px #e878321b}
+.client-card:hover{border-color:#f2bd84;background:#fffaf4}.badge.paid{background:#e7f4df;color:#4d7d3d}.badge.open{background:#fff0d9;color:#a66a22}
+.tab.active{color:#d4522b;border-bottom-color:#d4522b}.toast{background:linear-gradient(120deg,#79321f,#d95a2e)}
+.company-card:hover{border-color:#f2bd84;box-shadow:0 14px 30px rgba(168,76,35,.12)}.company-logo{background:linear-gradient(135deg,#fff0dc,#ffdfaa);color:#bd572b}
+.company-card-total,.company-card-cta{color:#bf542a}.company-chip{background:#fff0dc;color:#bd572b}.company-open{background:linear-gradient(110deg,#fff0dc,#ffe2b8);color:#a84b25}.company-open:hover{background:#ffdca9}
+.company-banner{background:linear-gradient(125deg,#71301f 0%,#b84c27 53%,#e77d39 100%);box-shadow:0 16px 34px rgba(168,76,35,.2)}
+.company-stat{border-color:#f0dfcc;box-shadow:0 7px 24px rgba(126,67,35,.04)}.company-stat>span{background:linear-gradient(135deg,#fff0dc,#ffdfaa)}.company-stat strong{color:#bd572b}
+.person-company-card:hover{border-color:#f2bd84;box-shadow:0 8px 24px rgba(168,76,35,.08)}.person-company-total{color:#bd572b}.person-add-btn{background:linear-gradient(110deg,#fff0dc,#ffe2b8);color:#bd572b;border-color:#ffe2b8}.person-details-btn{background:#fffaf4;border-color:#f0dfcc;color:#947565}
+.form-step{background:linear-gradient(100deg,#fff0dc,#fffaf4)}.form-step>span{background:linear-gradient(135deg,#e66a36,#f1a43d);box-shadow:0 5px 12px #e26a3025}.person-detail-summary>div{background:linear-gradient(135deg,#fff0dc,#ffe8c8)}.person-detail-summary strong{color:#bd572b}
+.company-lower-grid .company-box{border-color:#f0dfcc}.table th{background:#fff9f2}.modal-wrap{background:rgba(72,34,19,.62);backdrop-filter:blur(5px)}.modal{box-shadow:0 28px 80px rgba(72,34,19,.25);border-color:#f0dfcc}
+.payment-company-summary>div{background:linear-gradient(135deg,#fff1df,#ffe8c7);border-color:#f2d8b6}.payment-company-summary strong{color:#b84e27}
+.dashboard-hero,.playful-hero{background:linear-gradient(125deg,#71301f 0%,#b94c28 48%,#ed9a3d 100%);box-shadow:0 18px 38px rgba(168,76,35,.2)}.hero-kicker{color:#ffe2b6}.hero-copy p{color:#ffe9d5}.hero-month{border-color:#ffffff45;background:#ffffff17}.hero-glass{background:linear-gradient(145deg,#ffffff45,#ffffff12);box-shadow:inset 0 1px 10px #ffffff25,0 15px 28px #5a241735}.hero-sticker{color:#a84924}.dashboard-stats .stat:before{background:linear-gradient(#f4b94e,#dc582d)}.stat-receive{background:linear-gradient(145deg,#fffefa,#fff4e5)}.stat-paid{background:linear-gradient(145deg,#fffefa,#f1f8e9)}.stat-legacy{background:linear-gradient(145deg,#fffefa,#fff0e6)}.stat-total{background:linear-gradient(145deg,#fff1df,#ffe4bd);border-color:#f5d6a8}.stat-total .value{color:#a94a24}.fun-stats .stat-month{background:linear-gradient(145deg,#fffefa,#fff4e5)}.fun-stats .stat-receive{background:linear-gradient(145deg,#fffefa,#fff0e6)}.fun-stats .stat-paid{background:linear-gradient(145deg,#fffefa,#f1f8e9)}.fun-stats .stat-legacy{background:linear-gradient(145deg,#fffefa,#fff4df)}.fun-stats .stat-total{background:linear-gradient(145deg,#fff1df,#ffe4bd)}
+.panel,.stat,.detail-header,.detail-stat{background:#fffefa}.stat,.panel,.client-card,.company-card,.person-company-card{border-color:#f0dfcc}.stat{box-shadow:0 8px 24px rgba(126,67,35,.05)}.fun-stats .stat:hover{box-shadow:0 15px 30px rgba(188,81,37,.13)}.dashboard-panel .client-card:hover{background:#fffaf4}
+@media(max-width:700px){.sidebar{background:linear-gradient(180deg,#722c1c,#bd4c28)}}
