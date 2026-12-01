@@ -1,5 +1,6 @@
 /** Controle de consumo - backend Google Apps Script */
-const SHEETS = { CLIENTS: 'Clientes', PURCHASES: 'Compras', PAYMENTS: 'Pagamentos', LEGACY: 'Dívidas antigas', };
+const SHEETS = { CLIENTS: 'Clientes', PURCHASES: 'Compras', PAYMENTS: 'Pagamentos', LEGACY: 'Dívidas antigas', COMPANIES:'Empresas', COMPANY_CONSUMPTION:'Consumo Empresas' };
+const COMPANY_SEED = [{"name": "Goltex", "records": [{"person": "Gabriel Chefe", "period": "05/10 a 09/10", "amount": 54.65, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Gabriel Chefe", "period": "12/10 a 16/10", "amount": 9.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Gabriel Chefe", "period": "19/10 a 23/10", "amount": 58.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Gabriel Chefe", "period": "26/10 a 30/10", "amount": 3.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Gabriel Silva", "period": "01/10 a 02/10", "amount": 49.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Gabriel Silva", "period": "05/10 a 09/10", "amount": 108.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Gabriel Silva", "period": "12/10 a 16/10", "amount": 152.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Gabriel Silva", "period": "19/10 a 23/10", "amount": 128.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Gabriel Silva", "period": "26/10 a 30/10", "amount": 151.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Elionay", "period": "01/10 a 02/10", "amount": 17.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Elionay", "period": "05/10 a 09/10", "amount": 29.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Elionay", "period": "19/10 a 23/10", "amount": 38.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Higor", "period": "05/10 a 09/10", "amount": 23.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Lorraine", "period": "05/10 a 09/10", "amount": 13.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Lorraine", "period": "19/10 a 23/10", "amount": 30.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Lorraine", "period": "26/10 a 30/10", "amount": 4.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Gabriel Rodriguese", "period": "01/10 a 02/10", "amount": 48.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Gabriel Rodriguese", "period": "05/10 a 09/10", "amount": 82.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Gabriel Rodriguese", "period": "12/10 a 16/10", "amount": 105.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Gabriel Rodriguese", "period": "19/10 a 23/10", "amount": 71.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Gabriel Rodriguese", "period": "26/10 a 30/10", "amount": 100.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Julio Cesar", "period": "01/10 a 02/10", "amount": 48.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Julio Cesar", "period": "05/10 a 09/10", "amount": 35.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Julio Cesar", "period": "12/10 a 16/10", "amount": 36.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Julio Cesar", "period": "19/10 a 23/10", "amount": 59.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Julio Cesar", "period": "26/10 a 30/10", "amount": 48.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Lucas", "period": "01/10 a 02/10", "amount": 78.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Lucas", "period": "05/10 a 09/10", "amount": 134.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Lucas", "period": "12/10 a 16/10", "amount": 127.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Lucas", "period": "19/10 a 23/10", "amount": 122.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Lucas", "period": "26/10 a 30/10", "amount": 75.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Joao Vitor", "period": "01/10 a 02/10", "amount": 87.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Joao Vitor", "period": "05/10 a 09/10", "amount": 232.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Joao Vitor", "period": "12/10 a 16/10", "amount": 159.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Joao Vitor", "period": "19/10 a 23/10", "amount": 108.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Joao Vitor", "period": "26/10 a 30/10", "amount": 164.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Felipe", "period": "01/10 a 02/10", "amount": 17.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Felipe", "period": "05/10 a 09/10", "amount": 57.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Felipe", "period": "12/10 a 16/10", "amount": 46.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Felipe", "period": "19/10 a 23/10", "amount": 152.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Felipe", "period": "26/10 a 30/10", "amount": 108.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Nelton", "period": "19/10 a 23/10", "amount": 17.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}]}, {"name": "Junior Transporte", "records": [{"person": "Junior", "period": "19/10 a 23/10", "amount": 48.3, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Marcelo", "period": "01/10 a 02/10", "amount": 34.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Marcelo", "period": "05/10 a 09/10", "amount": 68.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Marcelo", "period": "12/10 a 16/10", "amount": 68.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Marcelo", "period": "19/10 a 23/10", "amount": 51.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Marcelo", "period": "26/10 a 30/10", "amount": 34.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Railander lanches", "period": "05/10 a 09/10", "amount": 68.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Railander lanches", "period": "12/10 a 16/10", "amount": 62.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Railander lanches", "period": "19/10 a 23/10", "amount": 22.5, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Railander", "period": "01/10 a 02/10", "amount": 17.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Railander", "period": "05/10 a 09/10", "amount": 85.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Railander", "period": "12/10 a 16/10", "amount": 68.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}, {"person": "Railander", "period": "19/10 a 23/10", "amount": 51.0, "notes": "Importado do resumo antigo de outubro; ano não informado"}]}];
 const INITIAL_CLIENTS = ["Alessandra LAB", "Alessandra RX", "Alessa (irmã da brenda)", "Amanda", "Ana Clara", "Andressa", "Andreza", "Carlos", "Cristina", "Daiana", "Karita", "Ludimila", "Negona", "Pescaria", "Rafael Manutenção", "Rafael RX", "SR Marcio", "Stefanny", "Tagila", "Thiago", "Vito", "Wendy", "Railander", "Caio", "Douglas Empresa", "Nome 26", "Nome 27", "Nome 28", "Nome 29", "Nome 30", "Nome 31", "Nome 32", "Nome 33", "Nome 34", "Nome 35", "Nome 36", "Nome 37", "Nome 38", "Nome 39", "Nome 40", "Nome 41", "Nome 42", "Nome 43", "Nome 44", "Nome 45", "Nome 46", "Nome 47", "Nome 48", "Nome 49", "Nome 50"];
 const INITIAL_LEGACY = [{"clientName": "Ana Clara", "month": "Setembro", "year": 2026, "amount": 193.52, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Cristina", "month": "Abril", "year": 2026, "amount": 29.82, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Cristina", "month": "Junho", "year": 2026, "amount": 311.74, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Cristina", "month": "Agosto", "year": 2026, "amount": 65.31, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Cristina", "month": "Setembro", "year": 2026, "amount": 6.0, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Ludimila", "month": "Maio", "year": 2026, "amount": 8.9, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Ludimila", "month": "Junho", "year": 2026, "amount": 118.81, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Ludimila", "month": "Julho", "year": 2026, "amount": 71.5, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Negona", "month": "Agosto", "year": 2026, "amount": 103.5, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Negona", "month": "Setembro", "year": 2026, "amount": 273.7, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Pescaria", "month": "Agosto", "year": 2026, "amount": 471.08, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Pescaria", "month": "Setembro", "year": 2026, "amount": 303.96, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Rafael Manutenção", "month": "Julho", "year": 2026, "amount": 463.58, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Rafael Manutenção", "month": "Agosto", "year": 2026, "amount": 202.18, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Rafael RX", "month": "Setembro", "year": 2026, "amount": 482.0, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Douglas Empresa", "month": "Maio", "year": 2026, "amount": 475.55, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Douglas Empresa", "month": "Junho", "year": 2026, "amount": 617.76, "note": "Saldo histórico importado da planilha original"}, {"clientName": "Douglas Empresa", "month": "Julho", "year": 2026, "amount": 55.63, "note": "Saldo histórico importado da planilha original"}];
 
@@ -19,7 +20,10 @@ function doPost(e) {
   return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
 }
 function route_(action,d) {
-  setupDatabase();
+  // Inicialização pesada somente na primeira execução; não formatar as abas a cada registro.
+  if (PropertiesService.getScriptProperties().getProperty('INITIALIZED') !== '1') setupDatabase();
+  ensureCompanyDatabase_();
+  seedCompanies_();
   switch(action) {
     case 'getData': return getData_();
     case 'addClient': return addClient_(d);
@@ -28,16 +32,19 @@ function route_(action,d) {
     case 'deletePurchase': return deletePurchase_(d);
     case 'addLegacyDebt': return addLegacyDebt_(d);
     case 'addPayment': return addPayment_(d);
+    case 'addCompany': return addCompany_(d);
+    case 'addCompanyConsumption': return addCompanyConsumption_(d);
     default: return {ok:false,error:'Ação desconhecida'};
   }
 }
 function setupDatabase() {
+  const props=PropertiesService.getScriptProperties();
+  if (props.getProperty('INITIALIZED') === '1') return true;
   const ss=SpreadsheetApp.getActiveSpreadsheet();
   ensureSheet_(ss,SHEETS.CLIENTS,['ID','Nome','Ativo','Criado em']);
   ensureSheet_(ss,SHEETS.PURCHASES,['ID','Cliente ID','Cliente','Data','Mês','Local','Descrição','Valor','Pago','Pago acumulado','Observações','Criado em']);
   ensureSheet_(ss,SHEETS.PAYMENTS,['ID','Cliente ID','Cliente','Data','Valor','Observações','Distribuição','Criado em']);
   ensureSheet_(ss,SHEETS.LEGACY,['ID','Cliente ID','Cliente','Mês','Ano','Valor original','Pago acumulado','Observações','Criado em']);
-  const props=PropertiesService.getScriptProperties();
   if(props.getProperty('INITIALIZED')!=='1') {
     const clientSheet=ss.getSheetByName(SHEETS.CLIENTS);
     if(clientSheet.getLastRow()<2) INITIAL_CLIENTS.forEach((name,i)=>clientSheet.appendRow(['C'+String(i+1).padStart(3,'0'),name,true,new Date()]));
@@ -60,7 +67,9 @@ function getData_() {
  const payments=rows_(SHEETS.PAYMENTS).map(r=>({id:r[0],clientId:r[1],clientName:r[2],date:dateStr_(r[3]),amount:Number(r[4])||0,notes:r[5]||'',distribution:r[6]||''}));
  const legacy=rows_(SHEETS.LEGACY).map(r=>({id:r[0],clientId:r[1],clientName:r[2],month:r[3],year:Number(r[4]),amount:Number(r[5])||0,paidAmount:Number(r[6])||0,notes:r[7]||''}));
  const totals=calcTotals_(clients,purchases,legacy);
- return {ok:true,clients,purchases,payments,legacy,totals};
+ const companies=rows_(SHEETS.COMPANIES).map(r=>({id:r[0],name:r[1],active:r[2]!==false,created:dateStr_(r[3])}));
+ const companyConsumptions=rows_(SHEETS.COMPANY_CONSUMPTION).map(r=>({id:r[0],companyId:r[1],companyName:r[2],person:r[3],period:r[4],amount:Number(r[5])||0,notes:r[6]||'',created:dateStr_(r[7])}));
+ return {ok:true,clients,purchases,payments,legacy,companies,companyConsumptions,totals};
 }
 function calcTotals_(clients,purchases,legacy) {let total=0,paid=0,open=0; purchases.forEach(p=>{total+=p.amount;paid+=p.paidAmount;open+=Math.max(0,p.amount-p.paidAmount);});legacy.forEach(d=>{total+=d.amount;paid+=d.paidAmount;open+=Math.max(0,d.amount-d.paidAmount);});return {total,paid,open,clients:clients.length,purchases:purchases.length};}
 function addClient_(d) {const name=String(d.name||'').trim();if(!name)return {ok:false,error:'Informe o nome'};if(rows_(SHEETS.CLIENTS).some(r=>String(r[1]).toLowerCase()===name.toLowerCase()))return {ok:false,error:'Esse cliente já existe'};const id=uid_();SpreadsheetApp.getActive().getSheetByName(SHEETS.CLIENTS).appendRow([id,name,true,new Date()]);return {ok:true,id};}
@@ -72,6 +81,62 @@ function addPayment_(d) {const cl=findClient_(d.clientId);if(!cl)return {ok:fals
  legacy.forEach(x=>{if(remaining<=0)return;const due=Number(x.r[5])-Number(x.r[6]||0),applied=Math.min(due,remaining);shL.getRange(x.row,7).setValue(Number(x.r[6]||0)+applied);remaining-=applied;distribution.push(x.r[3]+'/'+x.r[4]+': '+applied.toFixed(2));});
  purchases.forEach(x=>{if(remaining<=0)return;const due=Number(x.r[7])-Number(x.r[9]||0),applied=Math.min(due,remaining);shP.getRange(x.row,10).setValue(Number(x.r[9]||0)+applied);shP.getRange(x.row,9).setValue(Number(x.r[9]||0)+applied>=Number(x.r[7]));remaining-=applied;distribution.push('Compra '+dateStr_(x.r[3])+': '+applied.toFixed(2));});
  const used=amount-remaining;SpreadsheetApp.getActive().getSheetByName(SHEETS.PAYMENTS).appendRow([uid_(),cl.id,cl.name,d.date?new Date(d.date+'T12:00:00'):new Date(),amount,d.notes||'',distribution.join(' | ')||'Crédito/valor não alocado',new Date()]);return {ok:true,applied:used,unallocated:remaining,distribution:distribution.join(' | ')};}
+
+function ensureCompanyDatabase_() {
+ const ss=SpreadsheetApp.getActiveSpreadsheet();
+ ensureSheet_(ss,SHEETS.COMPANIES,['ID','Empresa','Ativa','Criada em']);
+ ensureSheet_(ss,SHEETS.COMPANY_CONSUMPTION,['ID','Empresa ID','Empresa','Pessoa','Período','Valor','Observações','Criado em']);
+}
+function seedCompanies_() {
+ const props=PropertiesService.getScriptProperties();
+ if(props.getProperty('COMPANIES_INITIALIZED')==='1')return;
+ const ss=SpreadsheetApp.getActiveSpreadsheet(), sh=ss.getSheetByName(SHEETS.COMPANIES);
+ const existing=rows_(SHEETS.COMPANIES).map(r=>String(r[1]).toLowerCase());
+ COMPANY_SEED.forEach(company=>{
+   let id=rows_(SHEETS.COMPANIES).find(r=>String(r[1]).toLowerCase()===company.name.toLowerCase())?.[0];
+   if(!id){id=uid_();sh.appendRow([id,company.name,true,new Date()]);}
+   const compSheet=ensureCompanySheet_(company.name);
+   if(compSheet.getLastRow()<2){
+     company.records.forEach(rec=>{
+       const recId=uid_(), note=rec.notes||'';
+       const row=[recId,id,company.name,rec.person,rec.period,rec.amount,note,new Date()];
+       ss.getSheetByName(SHEETS.COMPANY_CONSUMPTION).appendRow(row);
+       compSheet.appendRow([recId,rec.person,rec.period,rec.amount,note,new Date()]);
+     });
+   }
+ });
+ formatSheet_(sh);formatSheet_(ss.getSheetByName(SHEETS.COMPANY_CONSUMPTION));
+ props.setProperty('COMPANIES_INITIALIZED','1');
+}
+function companySheetName_(name) {
+ return 'Empresa - '+String(name||'').replace(/[\[\]*?\/\\:]/g,' ').trim().slice(0,80);
+}
+function ensureCompanySheet_(name) {
+ const ss=SpreadsheetApp.getActiveSpreadsheet(), sheetName=companySheetName_(name);
+ let sh=ss.getSheetByName(sheetName);
+ if(!sh){sh=ss.insertSheet(sheetName);sh.appendRow(['ID','Pessoa','Período','Valor','Observações','Criado em']);formatSheet_(sh);}
+ return sh;
+}
+function addCompany_(d) {
+ const name=String(d.name||'').trim();
+ if(!name)return {ok:false,error:'Informe o nome da empresa'};
+ if(rows_(SHEETS.COMPANIES).some(r=>String(r[1]).toLowerCase()===name.toLowerCase()))return {ok:false,error:'Empresa já cadastrada'};
+ const id=uid_();SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEETS.COMPANIES).appendRow([id,name,true,new Date()]);
+ ensureCompanySheet_(name);return {ok:true,id};
+}
+function addCompanyConsumption_(d) {
+ const company=rows_(SHEETS.COMPANIES).find(r=>r[0]===d.companyId);
+ if(!company)return {ok:false,error:'Empresa não encontrada'};
+ const person=String(d.person||'').trim(),period=String(d.period||'').trim(),amount=money_(d.amount);
+ if(!person||!period)return {ok:false,error:'Informe pessoa e período'};
+ if(amount<=0)return {ok:false,error:'Valor deve ser maior que zero'};
+ const id=uid_(),name=company[1],note=String(d.notes||'');
+ const row=[id,company[0],name,person,period,amount,note,new Date()];
+ SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEETS.COMPANY_CONSUMPTION).appendRow(row);
+ ensureCompanySheet_(name).appendRow([id,person,period,amount,note,new Date()]);
+ return {ok:true,id};
+}
+
 function findClient_(id) {const r=rows_(SHEETS.CLIENTS).find(x=>x[0]===id);return r?{id:r[0],name:r[1]}:null;}
 function money_(v) {return Math.round((Number(v)||0)*100)/100;}
 function dateStr_(d) {if(!d)return '';if(typeof d==='string')return d;return Utilities.formatDate(new Date(d),Session.getScriptTimeZone(),'yyyy-MM-dd');}
