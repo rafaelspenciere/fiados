@@ -31,8 +31,10 @@ async function removePurchase(id){if(!confirm('Excluir este lançamento?'))retur
 function fmtDate(s){if(!s)return '-';const [y,m,d]=s.split('-');return `${d}/${m}/${y}`}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
 document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));b.classList.add('active');go(b.dataset.view)}));$('#quickPurchase').onclick=()=>modalPurchase();$('#modalWrap').addEventListener('click',e=>{if(e.target===$('#modalWrap'))closeModal()});load();
-// Atualiza os dados automaticamente a cada 10 segundos, sem interromper formulários abertos.
-setInterval(()=>{if($('#modalWrap').classList.contains('hidden'))load(true)},30000);
+// Sincronização compartilhada: busca dados novos a cada 3 segundos e também ao voltar para a aba.
+setInterval(()=>{if(document.visibilityState==='visible' && $('#modalWrap').classList.contains('hidden'))load(true)},3000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible' && $('#modalWrap').classList.contains('hidden'))load(true)});
+window.addEventListener('focus',()=>{if($('#modalWrap').classList.contains('hidden'))load(true)});
 
 // ===== EMPRESAS: versão simplificada =====
 function companyTotals(id){
