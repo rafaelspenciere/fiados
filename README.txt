@@ -1,40 +1,19 @@
-CONTROLE DE CONSUMO — VERSÃO 2
+CONTROLE DE CONSUMO — PAGAMENTOS DE EMPRESAS
 
-Arquivos separados:
-- index.html: estrutura da página
-- style.css: visual e responsividade
-- script.js: funcionamento do site e URL do backend
-- Code.gs: backend Google Apps Script
+ATUALIZAÇÃO
+1. Substitua os arquivos index.html, style.css e script.js no GitHub Pages.
+2. Abra o Apps Script ligado à planilha.
+3. Substitua o Code.gs pelo Code.gs deste pacote.
+4. Salve e vá em Implantar > Gerenciar implantações > Editar > Nova versão > Implantar.
+5. Mantenha a implantação como Executar como: você e acesso: qualquer pessoa (conforme sua configuração).
+6. Atualize o site com Ctrl+F5.
 
-CONFIGURAÇÃO
-1) Crie uma planilha Google nova.
-2) Extensões > Apps Script. Cole Code.gs.
-3) Salve e execute setupDatabase() uma vez; autorize.
-4) Implantar > Nova implantação > Aplicativo da web. Executar como você. Acesso: escolha conforme quem deverá usar (qualquer pessoa com link, se for apropriado para seu caso).
-5) Copie a URL /exec.
-6) No script.js, substitua COLE_A_URL_DO_APPS_SCRIPT_AQUI pela URL.
-7) Hospede os três arquivos do site (index.html, style.css, script.js) no mesmo diretório, por exemplo GitHub Pages, Netlify ou outro host estático.
+NOVA FUNÇÃO: PAGAMENTOS DE EMPRESAS
+- Dentro da empresa, clique em “Registrar pagamento”.
+- Informe data, valor pago e observação opcional.
+- O painel mostra total consumido, total pago e saldo em aberto.
+- O histórico de pagamentos fica na seção “Pagamentos recebidos da empresa”.
+- O relatório PNG inclui total consumido, total pago e em aberto.
 
-A base criada contém Clientes, Compras, Pagamentos e Dívidas antigas. Os 50 nomes são importados da planilha original. Os saldos mensais históricos não-zero da aba Devedores são importados como dívidas antigas.
-
-NOTA SOBRE PAGAMENTOS: pagamento é distribuído primeiro nas dívidas históricas mais antigas e depois nas compras em aberto, por data. A distribuição é registrada na aba Pagamentos.
-
-SEGURANÇA: se publicar o app para qualquer pessoa com link, qualquer pessoa que tiver o link poderá registrar dados. Para dados financeiros, mantenha o acesso restrito ou implemente autenticação adequada.
-
-
-MÓDULO EMPRESAS (VERSÃO 3)
-- Nova opção Empresas no menu.
-- Empresas iniciais: Goltex e Junior Transporte.
-- Consumos antigos importados das duas planilhas de Outubro. As planilhas continham totais por pessoa e por intervalo de dias, então foram importados como resumos por período, não como itens/dias individuais.
-- Cada empresa tem uma aba própria na planilha Google, além da aba central "Consumo Empresas".
-- O site permite cadastrar outras empresas e registrar consumo por pessoa e período.
-- Dentro da empresa, consulte resumo por pessoa, totais por período e histórico.
-- "Baixar relatório PNG" gera uma imagem para download com total, resumo por pessoa e por período.
-- O ano dos dados de Outubro não está indicado nos arquivos enviados, por isso os registros importados mantêm a referência do período sem inventar o ano.
-
-ATUALIZAÇÃO DO APPS SCRIPT
-1) Substitua Code.gs pelo arquivo novo.
-2) Salve.
-3) Implantar > Gerenciar implantações > Editar (lápis) > Nova versão > Implantar.
-4) A primeira chamada após atualizar cria as abas Empresas, Consumo Empresas e abas próprias de Goltex/Junior Transporte e importa os resumos iniciais.
-5) O site continua com a mesma URL do Apps Script no script.js.
+O Apps Script cria automaticamente uma aba “Pagamentos Empresas” quando o backend for executado.
+Os pagamentos de empresas são independentes dos pagamentos dos clientes individuais.
