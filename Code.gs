@@ -31,6 +31,7 @@ function route_(action,d) {
     case 'updatePurchase': return updatePurchase_(d);
     case 'deletePurchase': return deletePurchase_(d);
     case 'addLegacyDebt': return addLegacyDebt_(d);
+    case 'archiveMonth': return archiveMonth_(d);
     case 'addPayment': return addPayment_(d);
     case 'addCompany': return addCompany_(d);
     case 'addCompanyConsumption': return addCompanyConsumption_(d);
@@ -148,6 +149,27 @@ function addCompanyPayment_(d) {
  const id=uid_(), note=String(d.notes||'');
  SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEETS.COMPANY_PAYMENTS).appendRow([id,company[0],company[1],date,amount,note,new Date()]);
  return {ok:true,id};
+}
+
+
+function archiveMonth_(d) {
+  const month=String(d.month||'').trim(), year=Number(d.year);
+  if(!month||!year)return {ok:false,error:'Informe mês e ano'};
+  const sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEETS.PURCHASES);
+  const values=rows_(SHEETS.PURCHASES); const grouped={}; const rowsToDelete=[];
+  values.forEach((r,i)=>{
+    const date=r[3] instanceof Date ? r[3] : new Date(r[3]);
+    if(monthName_(date)===month && date.getFullYear()===year){
+      const due=Math.max(0,Number(r[7]||0)-Number(r[9]||0));
+      if(due>0){const id=r[1];if(!grouped[id])grouped[id]={clientId:id,name:r[2],amount:0,count:0};grouped[id].amount+=due;grouped[id].count++;}
+      rowsToDelete.push(i+2);
+    }
+  });
+  if(!rowsToDelete.length)return {ok:false,error:'Não há lançamentos para esse mês.'};
+  const legacy=SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEETS.LEGACY);
+  Object.values(grouped).forEach(g=>legacy.appendRow([uid_(),g.clientId,g.name,month,year,g.amount,0,'Fechamento automático do mês; saldo de '+g.count+' lançamento(s)',new Date()]));
+  rowsToDelete.sort((a,b)=>b-a).forEach(row=>sh.deleteRow(row));
+  return {ok:true,clients:Object.keys(grouped).length,records:rowsToDelete.length,debts:Object.values(grouped).reduce((sum,g)=>sum+g.amount,0)};
 }
 
 function findClient_(id) {const r=rows_(SHEETS.CLIENTS).find(x=>x[0]===id);return r?{id:r[0],name:r[1]}:null;}
