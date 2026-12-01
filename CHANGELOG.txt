@@ -1,0 +1,12 @@
+REVISAO COMPLETA — 01/12/2026
+
+- Separação de consumo (compras), dívidas antigas e total a receber.
+- Cálculos individuais sem somar dívida antiga ao consumo.
+- Cálculo do total geral a receber sem duplicar compras arquivadas.
+- Fechamento mensal não apaga registros: marca Arquivado e transfere somente saldo pendente.
+- Evita duplicar fechamento ao clicar novamente em um mês já arquivado.
+- Pagamentos deixam de atingir compras arquivadas para não abater duas vezes.
+- Seletor mensal no dashboard, top 5, exportação CSV e busca com total filtrado.
+- Perfil individual com cartões de consumo e dívida separados.
+- Botão manual de sincronização e status com horário; sincronização automática 5s.
+- Mantida a URL de Apps Script e as abas atuais.

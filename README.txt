@@ -1,19 +1,30 @@
-CONTROLE DE CONSUMO — PAGAMENTOS DE EMPRESAS
+CONTROLE DA LANCHONETE — VERSÃO REVISADA
 
-ATUALIZAÇÃO
-1. Substitua os arquivos index.html, style.css e script.js no GitHub Pages.
-2. Abra o Apps Script ligado à planilha.
-3. Substitua o Code.gs pelo Code.gs deste pacote.
+O QUE FOI MELHORADO
+- Painel mensal com seletor de mês: consulte o mês atual ou meses anteriores.
+- Soma do consumo de todos os clientes e consumo individual, calculados a partir das Compras da planilha.
+- Separação clara entre consumo registrado, pagamentos, saldo do mês, dívidas antigas e total a receber.
+- Consumo histórico soma somente os registros de Compras; dívidas antigas não são adicionadas novamente, evitando duplicidade.
+- Fichas individuais agora mostram consumo histórico, consumo do mês, dívidas antigas, compras abertas, total devido e pagamentos.
+- Lista de clientes mostra o consumo do mês e as dívidas antigas de cada pessoa.
+- Gráfico de top 5 clientes por consumo e exportação CSV do relatório mensal.
+- Busca e total filtrado no histórico de lançamentos.
+- Sincronização automática de 5 em 5 segundos, além do botão Atualizar.
+- Fechamento mensal agora marca compras como arquivadas e cria dívida apenas para o saldo restante. As compras não são apagadas da planilha.
+- Pagamentos após o fechamento abatem primeiro dívidas antigas e depois compras ainda abertas/ativas; compras arquivadas não são cobradas duas vezes.
+
+PRESERVAÇÃO DOS DADOS
+- O site continua conectado à mesma planilha Google e não substitui seus dados.
+- O Apps Script adicionará apenas a coluna "Arquivado" à aba Compras, se ela ainda não existir.
+- Compras existentes ficam intactas. Ao fechar um mês, os registros ficam marcados como arquivados; os saldos devidos são transferidos para Dívidas antigas.
+- O arquivo backup_fiado_original.xlsx é uma cópia de segurança do arquivo Excel enviado nesta conversa. Não é necessário subir esse arquivo no GitHub Pages.
+
+INSTALAÇÃO
+1. Extraia o ZIP.
+2. No GitHub, substitua apenas index.html, style.css e script.js pelos arquivos desta pasta.
+3. Abra o Apps Script vinculado à planilha e substitua o Code.gs pelo Code.gs deste pacote.
 4. Salve e vá em Implantar > Gerenciar implantações > Editar > Nova versão > Implantar.
-5. Mantenha a implantação como Executar como: você e acesso: qualquer pessoa (conforme sua configuração).
-6. Atualize o site com Ctrl+F5.
+5. Confirme acesso da implantação conforme sua configuração atual.
+6. Abra o site e faça Ctrl+F5 uma vez.
 
-NOVA FUNÇÃO: PAGAMENTOS DE EMPRESAS
-- Dentro da empresa, clique em “Registrar pagamento”.
-- Informe data, valor pago e observação opcional.
-- O painel mostra total consumido, total pago e saldo em aberto.
-- O histórico de pagamentos fica na seção “Pagamentos recebidos da empresa”.
-- O relatório PNG inclui total consumido, total pago e em aberto.
-
-O Apps Script cria automaticamente uma aba “Pagamentos Empresas” quando o backend for executado.
-Os pagamentos de empresas são independentes dos pagamentos dos clientes individuais.
+A URL do Apps Script já está mantida no script.js. Não apague nem substitua a planilha existente.

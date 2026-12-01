@@ -22,6 +22,7 @@ function doPost(e) {
 function route_(action,d) {
   // Inicialização pesada somente na primeira execução; não formatar as abas a cada registro.
   if (PropertiesService.getScriptProperties().getProperty('INITIALIZED') !== '1') setupDatabase();
+  else ensurePurchaseArchiveColumn_(SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEETS.PURCHASES));
   ensureCompanyDatabase_();
   seedCompanies_();
   switch(action) {
@@ -41,10 +42,10 @@ function route_(action,d) {
 }
 function setupDatabase() {
   const props=PropertiesService.getScriptProperties();
-  if (props.getProperty('INITIALIZED') === '1') return true;
   const ss=SpreadsheetApp.getActiveSpreadsheet();
   ensureSheet_(ss,SHEETS.CLIENTS,['ID','Nome','Ativo','Criado em']);
-  ensureSheet_(ss,SHEETS.PURCHASES,['ID','Cliente ID','Cliente','Data','Mês','Local','Descrição','Valor','Pago','Pago acumulado','Observações','Criado em']);
+  const purchaseSheet=ensureSheet_(ss,SHEETS.PURCHASES,['ID','Cliente ID','Cliente','Data','Mês','Local','Descrição','Valor','Pago','Pago acumulado','Observações','Criado em']);
+  ensurePurchaseArchiveColumn_(purchaseSheet);
   ensureSheet_(ss,SHEETS.PAYMENTS,['ID','Cliente ID','Cliente','Data','Valor','Observações','Distribuição','Criado em']);
   ensureSheet_(ss,SHEETS.LEGACY,['ID','Cliente ID','Cliente','Mês','Ano','Valor original','Pago acumulado','Observações','Criado em']);
   if(props.getProperty('INITIALIZED')!=='1') {
@@ -59,13 +60,14 @@ function setupDatabase() {
   return true;
 }
 function ensureSheet_(ss,name,headers) { let sh=ss.getSheetByName(name); if(!sh) sh=ss.insertSheet(name); if(sh.getLastRow()===0) sh.appendRow(headers); return sh; }
+function ensurePurchaseArchiveColumn_(sh){const last=sh.getLastColumn();const headers=sh.getRange(1,1,1,last).getValues()[0].map(String);if(headers.indexOf('Arquivado')<0){sh.getRange(1,last+1).setValue('Arquivado');sh.getRange(1,last+1).setBackground('#173b32').setFontColor('#ffffff').setFontWeight('bold');} }
 function formatSheet_(sh) { sh.setFrozenRows(1); sh.getRange(1,1,1,sh.getLastColumn()).setBackground('#173b32').setFontColor('#ffffff').setFontWeight('bold'); sh.autoResizeColumns(1,sh.getLastColumn()); }
 function uid_() {return Utilities.getUuid();}
 function rows_(name) {const sh=SpreadsheetApp.getActive().getSheetByName(name);if(sh.getLastRow()<2)return [];return sh.getRange(2,1,sh.getLastRow()-1,sh.getLastColumn()).getValues();}
 function getClientMap_() {const map={};rows_(SHEETS.CLIENTS).forEach(r=>{map[r[1]]={id:r[0],name:r[1],active:r[2]};});return map;}
 function getData_() {
  const clients=rows_(SHEETS.CLIENTS).map(r=>({id:r[0],name:r[1],active:r[2]!==false}));
- const purchases=rows_(SHEETS.PURCHASES).map(r=>({id:r[0],clientId:r[1],clientName:r[2],date:dateStr_(r[3]),month:r[4],place:r[5],description:r[6],amount:Number(r[7])||0,paidAmount:Number(r[9])||0,notes:r[10]||''}));
+ const purchases=rows_(SHEETS.PURCHASES).map(r=>({id:r[0],clientId:r[1],clientName:r[2],date:dateStr_(r[3]),month:r[4],place:r[5],description:r[6],amount:Number(r[7])||0,paidAmount:Number(r[9])||0,notes:r[10]||'',archived:r[12]===true}));
  const payments=rows_(SHEETS.PAYMENTS).map(r=>({id:r[0],clientId:r[1],clientName:r[2],date:dateStr_(r[3]),amount:Number(r[4])||0,notes:r[5]||'',distribution:r[6]||''}));
  const legacy=rows_(SHEETS.LEGACY).map(r=>({id:r[0],clientId:r[1],clientName:r[2],month:r[3],year:Number(r[4]),amount:Number(r[5])||0,paidAmount:Number(r[6])||0,notes:r[7]||''}));
  const totals=calcTotals_(clients,purchases,legacy);
@@ -74,13 +76,13 @@ function getData_() {
  const companyPayments=rows_(SHEETS.COMPANY_PAYMENTS).map(r=>({id:r[0],companyId:r[1],companyName:r[2],date:dateStr_(r[3]),amount:Number(r[4])||0,notes:r[5]||'',created:dateStr_(r[6])}));
  return {ok:true,clients,purchases,payments,legacy,companies,companyConsumptions,companyPayments,totals};
 }
-function calcTotals_(clients,purchases,legacy) {let total=0,paid=0,open=0; purchases.forEach(p=>{total+=p.amount;paid+=p.paidAmount;open+=Math.max(0,p.amount-p.paidAmount);});legacy.forEach(d=>{total+=d.amount;paid+=d.paidAmount;open+=Math.max(0,d.amount-d.paidAmount);});return {total,paid,open,clients:clients.length,purchases:purchases.length};}
+function calcTotals_(clients,purchases,legacy) {let consumption=0,paid=0,currentOpen=0,legacyOpen=0; purchases.forEach(p=>{consumption+=p.amount;paid+=p.paidAmount;if(!p.archived)currentOpen+=Math.max(0,p.amount-p.paidAmount);});legacy.forEach(d=>{paid+=d.paidAmount;legacyOpen+=Math.max(0,d.amount-d.paidAmount);});return {consumption,paid,open:currentOpen+legacyOpen,currentOpen,legacyOpen,clients:clients.length,purchases:purchases.length};}
 function addClient_(d) {const name=String(d.name||'').trim();if(!name)return {ok:false,error:'Informe o nome'};if(rows_(SHEETS.CLIENTS).some(r=>String(r[1]).toLowerCase()===name.toLowerCase()))return {ok:false,error:'Esse cliente já existe'};const id=uid_();SpreadsheetApp.getActive().getSheetByName(SHEETS.CLIENTS).appendRow([id,name,true,new Date()]);return {ok:true,id};}
 function addPurchase_(d) {const cl=findClient_(d.clientId);if(!cl)return {ok:false,error:'Cliente não encontrado'};const amount=money_(d.amount);if(amount<=0)return {ok:false,error:'Valor precisa ser maior que zero'};const date=d.date?new Date(d.date+'T12:00:00'):new Date();const month=monthName_(date);const id=uid_();SpreadsheetApp.getActive().getSheetByName(SHEETS.PURCHASES).appendRow([id,cl.id,cl.name,date,month,d.place||'Lanchonete',d.description||'',amount,d.paid?true:false,d.paid?amount:0,d.notes||'',new Date()]);return {ok:true,id};}
 function updatePurchase_(d) {const sh=SpreadsheetApp.getActive().getSheetByName(SHEETS.PURCHASES);const vals=rows_(SHEETS.PURCHASES);for(let i=0;i<vals.length;i++)if(vals[i][0]===d.id){const row=i+2;const amount=money_(d.amount);sh.getRange(row,4).setValue(new Date(d.date+'T12:00:00'));sh.getRange(row,5).setValue(monthName_(new Date(d.date+'T12:00:00')));sh.getRange(row,6).setValue(d.place||'');sh.getRange(row,7).setValue(d.description||'');sh.getRange(row,8).setValue(amount);sh.getRange(row,9).setValue(!!d.paid);sh.getRange(row,10).setValue(d.paid?amount:Math.min(Number(vals[i][9])||0,amount));sh.getRange(row,11).setValue(d.notes||'');return {ok:true};}return {ok:false,error:'Compra não encontrada'};}
 function deletePurchase_(d) {const sh=SpreadsheetApp.getActive().getSheetByName(SHEETS.PURCHASES);const vals=rows_(SHEETS.PURCHASES);for(let i=vals.length-1;i>=0;i--)if(vals[i][0]===d.id){sh.deleteRow(i+2);return {ok:true};}return {ok:false,error:'Compra não encontrada'};}
 function addLegacyDebt_(d) {const cl=findClient_(d.clientId);if(!cl)return {ok:false,error:'Cliente não encontrado'};const amount=money_(d.amount);if(amount<=0)return {ok:false,error:'Valor inválido'};const month=String(d.month||'').trim();const year=Number(d.year)||new Date().getFullYear();SpreadsheetApp.getActive().getSheetByName(SHEETS.LEGACY).appendRow([uid_(),cl.id,cl.name,month,year,amount,0,d.notes||'Dívida histórica registrada manualmente',new Date()]);return {ok:true};}
-function addPayment_(d) {const cl=findClient_(d.clientId);if(!cl)return {ok:false,error:'Cliente não encontrado'};const amount=money_(d.amount);if(amount<=0)return {ok:false,error:'Valor inválido'};let remaining=amount;const distribution=[];const legacy=rows_(SHEETS.LEGACY).map((r,i)=>({r,row:i+2})).filter(x=>x.r[1]===cl.id&&Number(x.r[5])>Number(x.r[6]||0)).sort((a,b)=>a.r[4]-b.r[4]||monthIndex_(a.r[3])-monthIndex_(b.r[3]));const purchases=rows_(SHEETS.PURCHASES).map((r,i)=>({r,row:i+2})).filter(x=>x.r[1]===cl.id&&Number(x.r[7])>Number(x.r[9]||0)).sort((a,b)=>new Date(a.r[3])-new Date(b.r[3]));const shL=SpreadsheetApp.getActive().getSheetByName(SHEETS.LEGACY),shP=SpreadsheetApp.getActive().getSheetByName(SHEETS.PURCHASES);
+function addPayment_(d) {const cl=findClient_(d.clientId);if(!cl)return {ok:false,error:'Cliente não encontrado'};const amount=money_(d.amount);if(amount<=0)return {ok:false,error:'Valor inválido'};let remaining=amount;const distribution=[];const legacy=rows_(SHEETS.LEGACY).map((r,i)=>({r,row:i+2})).filter(x=>x.r[1]===cl.id&&Number(x.r[5])>Number(x.r[6]||0)).sort((a,b)=>a.r[4]-b.r[4]||monthIndex_(a.r[3])-monthIndex_(b.r[3]));const purchases=rows_(SHEETS.PURCHASES).map((r,i)=>({r,row:i+2})).filter(x=>x.r[1]===cl.id&&x.r[12]!==true&&Number(x.r[7])>Number(x.r[9]||0)).sort((a,b)=>new Date(a.r[3])-new Date(b.r[3]));const shL=SpreadsheetApp.getActive().getSheetByName(SHEETS.LEGACY),shP=SpreadsheetApp.getActive().getSheetByName(SHEETS.PURCHASES);
  legacy.forEach(x=>{if(remaining<=0)return;const due=Number(x.r[5])-Number(x.r[6]||0),applied=Math.min(due,remaining);shL.getRange(x.row,7).setValue(Number(x.r[6]||0)+applied);remaining-=applied;distribution.push(x.r[3]+'/'+x.r[4]+': '+applied.toFixed(2));});
  purchases.forEach(x=>{if(remaining<=0)return;const due=Number(x.r[7])-Number(x.r[9]||0),applied=Math.min(due,remaining);shP.getRange(x.row,10).setValue(Number(x.r[9]||0)+applied);shP.getRange(x.row,9).setValue(Number(x.r[9]||0)+applied>=Number(x.r[7]));remaining-=applied;distribution.push('Compra '+dateStr_(x.r[3])+': '+applied.toFixed(2));});
  const used=amount-remaining;SpreadsheetApp.getActive().getSheetByName(SHEETS.PAYMENTS).appendRow([uid_(),cl.id,cl.name,d.date?new Date(d.date+'T12:00:00'):new Date(),amount,d.notes||'',distribution.join(' | ')||'Crédito/valor não alocado',new Date()]);return {ok:true,applied:used,unallocated:remaining,distribution:distribution.join(' | ')};}
@@ -156,20 +158,23 @@ function archiveMonth_(d) {
   const month=String(d.month||'').trim(), year=Number(d.year);
   if(!month||!year)return {ok:false,error:'Informe mês e ano'};
   const sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEETS.PURCHASES);
-  const values=rows_(SHEETS.PURCHASES); const grouped={}; const rowsToDelete=[];
+  ensurePurchaseArchiveColumn_(sh);
+  const values=rows_(SHEETS.PURCHASES); const grouped={}; const rowsToArchive=[];
   values.forEach((r,i)=>{
+    if(r[12]===true)return; // evita fechar duas vezes e duplicar dívida
     const date=r[3] instanceof Date ? r[3] : new Date(r[3]);
     if(monthName_(date)===month && date.getFullYear()===year){
       const due=Math.max(0,Number(r[7]||0)-Number(r[9]||0));
       if(due>0){const id=r[1];if(!grouped[id])grouped[id]={clientId:id,name:r[2],amount:0,count:0};grouped[id].amount+=due;grouped[id].count++;}
-      rowsToDelete.push(i+2);
+      rowsToArchive.push(i+2);
     }
   });
-  if(!rowsToDelete.length)return {ok:false,error:'Não há lançamentos para esse mês.'};
+  if(!rowsToArchive.length)return {ok:false,error:'Não há lançamentos ativos para esse mês. Ele pode já ter sido fechado.'};
   const legacy=SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEETS.LEGACY);
   Object.values(grouped).forEach(g=>legacy.appendRow([uid_(),g.clientId,g.name,month,year,g.amount,0,'Fechamento automático do mês; saldo de '+g.count+' lançamento(s)',new Date()]));
-  rowsToDelete.sort((a,b)=>b-a).forEach(row=>sh.deleteRow(row));
-  return {ok:true,clients:Object.keys(grouped).length,records:rowsToDelete.length,debts:Object.values(grouped).reduce((sum,g)=>sum+g.amount,0)};
+  // Mantém cada compra na planilha para preservar histórico; marca como arquivada.
+  rowsToArchive.forEach(row=>sh.getRange(row,13).setValue(true));
+  return {ok:true,clients:Object.keys(grouped).length,records:rowsToArchive.length,debts:Object.values(grouped).reduce((sum,g)=>sum+g.amount,0)};
 }
 
 function findClient_(id) {const r=rows_(SHEETS.CLIENTS).find(x=>x[0]===id);return r?{id:r[0],name:r[1]}:null;}
