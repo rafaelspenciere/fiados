@@ -1,0 +1,9 @@
+MELHORIAS NA ÁREA DE EMPRESAS
+1. Resumo global das empresas (consumo, pagos, aberto, pessoas).
+2. Cards redesenhados com saldo em destaque.
+3. Filtro de período e busca por funcionário.
+4. Fichas por pessoa com consumo total, pagamentos vinculados e saldo estimado.
+5. Registro de pagamento geral ou associado a uma pessoa.
+6. Exportação CSV do consumo e pagamentos.
+7. Histórico de pagamentos passa a mostrar se foi pagamento geral ou individual.
+8. Compatibilidade com registros de pagamentos existentes: pessoa opcional, dados antigos permanecem.

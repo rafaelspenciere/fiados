@@ -73,7 +73,7 @@ function getData_() {
  const totals=calcTotals_(clients,purchases,legacy);
  const companies=rows_(SHEETS.COMPANIES).map(r=>({id:r[0],name:r[1],active:r[2]!==false,created:dateStr_(r[3])}));
  const companyConsumptions=rows_(SHEETS.COMPANY_CONSUMPTION).map(r=>({id:r[0],companyId:r[1],companyName:r[2],person:r[3],period:r[4],amount:Number(r[5])||0,notes:r[6]||'',created:dateStr_(r[7])}));
- const companyPayments=rows_(SHEETS.COMPANY_PAYMENTS).map(r=>({id:r[0],companyId:r[1],companyName:r[2],date:dateStr_(r[3]),amount:Number(r[4])||0,notes:r[5]||'',created:dateStr_(r[6])}));
+ const companyPayments=rows_(SHEETS.COMPANY_PAYMENTS).map(r=>({id:r[0],companyId:r[1],companyName:r[2],date:dateStr_(r[3]),amount:Number(r[4])||0,notes:r[5]||'',created:dateStr_(r[6]),person:r[7]||''}));
  return {ok:true,clients,purchases,payments,legacy,companies,companyConsumptions,companyPayments,totals};
 }
 function calcTotals_(clients,purchases,legacy) {let consumption=0,paid=0,currentOpen=0,legacyOpen=0; purchases.forEach(p=>{consumption+=p.amount;paid+=p.paidAmount;if(!p.archived)currentOpen+=Math.max(0,p.amount-p.paidAmount);});legacy.forEach(d=>{paid+=d.paidAmount;legacyOpen+=Math.max(0,d.amount-d.paidAmount);});return {consumption,paid,open:currentOpen+legacyOpen,currentOpen,legacyOpen,clients:clients.length,purchases:purchases.length};}
@@ -91,7 +91,7 @@ function ensureCompanyDatabase_() {
  const ss=SpreadsheetApp.getActiveSpreadsheet();
  ensureSheet_(ss,SHEETS.COMPANIES,['ID','Empresa','Ativa','Criada em']);
  ensureSheet_(ss,SHEETS.COMPANY_CONSUMPTION,['ID','Empresa ID','Empresa','Pessoa','Período','Valor','Observações','Criado em']);
- ensureSheet_(ss,SHEETS.COMPANY_PAYMENTS,['ID','Empresa ID','Empresa','Data','Valor pago','Observações','Criado em']);
+ const paymentsSheet=ensureSheet_(ss,SHEETS.COMPANY_PAYMENTS,['ID','Empresa ID','Empresa','Data','Valor pago','Observações','Criado em','Pessoa (opcional)']);if(paymentsSheet.getLastColumn()<8)paymentsSheet.getRange(1,8).setValue('Pessoa (opcional)');
 }
 function seedCompanies_() {
  const props=PropertiesService.getScriptProperties();
@@ -148,8 +148,8 @@ function addCompanyPayment_(d) {
  if(!company)return {ok:false,error:'Empresa não encontrada'};
  const amount=money_(d.amount), date=d.date?new Date(d.date+'T12:00:00'):new Date();
  if(amount<=0)return {ok:false,error:'Informe um valor maior que zero'};
- const id=uid_(), note=String(d.notes||'');
- SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEETS.COMPANY_PAYMENTS).appendRow([id,company[0],company[1],date,amount,note,new Date()]);
+ const id=uid_(), note=String(d.notes||''), person=String(d.person||'').trim();
+ SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEETS.COMPANY_PAYMENTS).appendRow([id,company[0],company[1],date,amount,note,new Date(),person]);
  return {ok:true,id};
 }
 

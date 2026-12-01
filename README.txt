@@ -28,3 +28,14 @@ INSTALAÇÃO
 6. Abra o site e faça Ctrl+F5 uma vez.
 
 A URL do Apps Script já está mantida no script.js. Não apague nem substitua a planilha existente.
+
+MELHORIAS NA ÁREA DE EMPRESAS
+- Painel geral das empresas com consumo acumulado, pagamentos, saldo em aberto e quantidade de pessoas.
+- Cards de cada empresa mostram total consumido, pago e em aberto.
+- Na ficha da empresa, filtro de período e busca por funcionário.
+- Pessoas ordenadas pelo consumo do período selecionado.
+- Ficha individual inclui consumo, pagamentos individuais e saldo estimado.
+- Pagamento pode ser registrado para uma pessoa específica ou como pagamento geral da empresa.
+- Pagamentos gerais não são distribuídos automaticamente entre funcionários; o sistema deixa isso explícito para evitar inventar rateio.
+- Exportação do histórico em CSV, além do relatório em PNG.
+- A aba Pagamentos Empresas ganhará a coluna opcional Pessoa, mantendo os registros antigos sem alteração.
